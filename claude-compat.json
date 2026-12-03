@@ -1,7 +1,12 @@
 {
   "schema": 1,
-  "published": "2026-12-02T02:37:50Z",
+  "published": "2026-12-03T02:38:41Z",
   "tested": [
+    {
+      "version": "2.1.335",
+      "min_app": "0.1.33",
+      "published": "2026-12-03T02:38:41Z"
+    },
     {
       "version": "2.1.334",
       "min_app": "0.1.33",
