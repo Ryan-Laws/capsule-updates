@@ -1,2 +1,3 @@
-# relaydesk-updates
-RelayDesk updates
+# capsule-updates
+
+Claude Capsule updates
