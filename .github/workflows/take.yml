@@ -1,0 +1,37 @@
+name: take
+run-name: ${{ inputs.tag }}
+
+# Puts a build's sealed packages on this repository's draft release.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+      from:
+        required: true
+      tag:
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  take:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Take
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          FROM: ${{ inputs.from }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$FROM" =~ ^out-[0-9]+$ ]]
+          gh release download "$FROM" -R Ryan-Laws/capsule-build -p '*.sealed' -D files
+          state="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"v$VERSION\") | .draft" | head -1)"
+          case "$state" in
+            "") gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --draft --title "v$VERSION" --notes "" files/*.sealed > /dev/null ;;
+            true) gh release upload "v$VERSION" -R "$GITHUB_REPOSITORY" --clobber files/*.sealed > /dev/null ;;
+            *) echo "v$VERSION is out already"; exit 1 ;;
+          esac
